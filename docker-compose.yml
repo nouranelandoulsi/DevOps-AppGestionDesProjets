@@ -17,14 +17,13 @@ services:
 
   backend:
     build: ./backend
-    image: TON_DOCKERHUB_USER/backend-app:1.0
+    image: nouraneland/backend-app:1.0
     container_name: projet-backend
     depends_on:
       db:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/test_db?createDatabaseIfNotExist=true
-      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/test_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false"      SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
     ports:
       - "8083:8080"
