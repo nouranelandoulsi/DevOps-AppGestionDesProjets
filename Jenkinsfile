@@ -10,17 +10,17 @@ pipeline {
         githubPush()
     }
 
+    environment {
+        IMAGE_NAME = 'nouraneland/backend-app'
+    }
+
     stages {
         stage('Checkout') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
         stage('Unit Tests') {
             steps {
-                dir('backend') {
-                    sh 'mvn test'
-                }
+                dir('backend') { sh 'mvn test' }
             }
         }
         stage('Build Deliverable') {
@@ -31,9 +31,30 @@ pipeline {
                 }
             }
         }
+        stage('Build Docker Image') {
+            steps {
+                dir('backend') {
+                    sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest ."
+                }
+            }
+        }
+        stage('Push to DockerHub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DH_USER',
+                                                  passwordVariable: 'DH_PASS')]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    sh "docker push ${IMAGE_NAME}:${BUILD_NUMBER}"
+                    sh "docker push ${IMAGE_NAME}:latest"
+                }
+            }
+        }
     }
 
     post {
+        always {
+            sh 'docker logout || true'
+        }
         failure {
             mail to: 'landoulsinourane976@gmail.com',
                  subject: "Echec du build Jenkins : ${env.JOB_NAME} #${env.BUILD_NUMBER}",
