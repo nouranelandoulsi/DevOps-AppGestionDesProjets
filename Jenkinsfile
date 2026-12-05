@@ -20,14 +20,14 @@ pipeline {
         }
         stage('Unit Tests') {
             steps {
-                dir('backend') { sh 'mvn test' }
+                dir('backend') { sh 'mvn clean test' }
             }
         }
         stage('SonarQube Analysis') {
             steps {
                 dir('backend') {
                     withSonarQubeEnv('SonarQube') {
-                        sh 'mvn sonar:sonar -Dsonar.projectKey=DevOps-AppGestionDesProjets'
+                        sh 'mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -Dsonar.projectKey=DevOps-AppGestionDesProjets'
                     }
                 }
             }
